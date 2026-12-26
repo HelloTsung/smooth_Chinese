@@ -179,7 +179,7 @@ pub fn title(i: &StashItem) -> String {
         StashKind::Files(f) => {
             let first = f.first().map(|f| base(f)).unwrap_or_default();
             if f.len() > 1 {
-                format!("{first} +{}", f.len() - 1)
+                format!("{first} 等 {} 个文件", f.len())
             } else {
                 first.to_string()
             }

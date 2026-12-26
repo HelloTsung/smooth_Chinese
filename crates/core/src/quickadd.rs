@@ -10,13 +10,13 @@ pub struct Entry {
 }
 
 const DAYS: [&[&str]; 7] = [
-    &["monday", "mon", "poniedziałek", "poniedzialek", "pon"],
-    &["tuesday", "tue", "wtorek", "wt"],
-    &["wednesday", "wed", "środa", "środę", "sroda", "srode", "śr"],
-    &["thursday", "thu", "czwartek", "czw"],
-    &["friday", "fri", "piątek", "piatek", "pt"],
-    &["saturday", "sat", "sobota", "sobotę", "sobote", "sob"],
-    &["sunday", "sun", "niedziela", "niedzielę", "niedziele", "nd"],
+    &["monday", "mon", "poniedziałek", "poniedzialek", "pon", "周一", "星期一"],
+    &["tuesday", "tue", "wtorek", "wt", "周二", "星期二"],
+    &["wednesday", "wed", "środa", "środę", "sroda", "srode", "śr", "周三", "星期三"],
+    &["thursday", "thu", "czwartek", "czw", "周四", "星期四"],
+    &["friday", "fri", "piątek", "piatek", "pt", "周五", "星期五"],
+    &["saturday", "sat", "sobota", "sobotę", "sobote", "sob", "周六", "星期六"],
+    &["sunday", "sun", "niedziela", "niedzielę", "niedziele", "nd", "周日", "周天", "星期日", "星期天"],
 ];
 
 /// Short forms that are also ordinary words ("sun", "sat", "wed", "pt"). They count only where a day is meant, see `means_day`.
@@ -105,9 +105,9 @@ pub fn parse(text: &str, today: Date, page: Date) -> Option<Entry> {
         }
         if day.is_none() {
             let hit = match low.as_str() {
-                "today" | "dzisiaj" | "dziś" | "dzis" => Some(today),
-                "tomorrow" | "jutro" => Some(today.add(1)),
-                "pojutrze" => Some(today.add(2)),
+                "today" | "dzisiaj" | "dziś" | "dzis" | "今天" | "今日" => Some(today),
+                "tomorrow" | "jutro" | "明天" | "明日" => Some(today.add(1)),
+                "pojutrze" | "后天" => Some(today.add(2)),
                 _ => DAYS.iter().position(|n| n.contains(&low.as_str())).filter(|_| !SHORT.contains(&low.as_str()) || means_day(&toks, i - 1)).map(|wd| {
                     let ahead = (wd as i64 - today.weekday() as i64).rem_euclid(7);
                     today.add(if ahead == 0 { 7 } else { ahead })
@@ -157,9 +157,9 @@ pub fn duration(text: &str) -> Option<i64> {
             return Some(());
         }
         let k = match unit.as_str() {
-            "h" | "hr" | "hour" | "hours" | "godz" | "g" => 3600,
-            "m" | "min" | "mins" | "minutes" | "minut" => 60,
-            "s" | "sec" | "secs" | "sek" => 1,
+            "h" | "hr" | "hour" | "hours" | "godz" | "g" | "小时" | "时" | "钟头" => 3600,
+            "m" | "min" | "mins" | "minutes" | "minut" | "分钟" | "分" => 60,
+            "s" | "sec" | "secs" | "sek" | "秒" | "秒钟" => 1,
             _ => return None,
         };
         let secs = (num.replace(',', ".").parse::<f64>().ok()? * k as f64).round();

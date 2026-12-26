@@ -26,6 +26,11 @@ const HINTS: &[&str] = &[
     "codice",
     "bestätigung",
     "bestatigung",
+    "验证码",
+    "校验码",
+    "动态码",
+    "确认码",
+    "安全码",
 ];
 
 fn like_a_year(tok: &str) -> bool {
@@ -43,13 +48,13 @@ fn plausible(tok: &str) -> bool {
 
 /// Something like `2024` is most likely a year. It is a code right after words that say so: "code is 2024", "Kod: 2024".
 fn said_to_be(before: &str, after: &str) -> bool {
-    const NAMES: [&str; 6] = ["code", "otp", "kod", "código", "codigo", "codice"];
+    const NAMES: [&str; 9] = ["code", "otp", "kod", "código", "codigo", "codice", "验证码", "校验码", "动态码"];
     // The start of a date, a time or a number.
     if after.starts_with(['-', '/', ':']) || after.strip_prefix('.').is_some_and(|a| a.starts_with(|c: char| c.is_ascii_digit())) {
         return false;
     }
     let before = before.trim_end().to_lowercase();
-    [":", " is", " to"].iter().any(|s| before.strip_suffix(s).is_some_and(|b| NAMES.iter().any(|n| b.trim_end().ends_with(n))))
+    [":", " is", " to", "是", "为"].iter().any(|s| before.strip_suffix(s).is_some_and(|b| NAMES.iter().any(|n| b.trim_end().ends_with(n))))
 }
 
 pub fn find(text: &str) -> Option<String> {
